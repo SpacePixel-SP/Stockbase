@@ -1,9 +1,20 @@
 ﻿<Application x:Class="Stockbase.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="clr-namespace:Stockbase"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
-         
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ui:ThemesDictionary Theme="Dark" />
+                <ui:ControlsDictionary />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Eigene globale Farben -->
+            <SolidColorBrush x:Key="CustomBackgroundBrush" Color="#121212"/>
+            <SolidColorBrush x:Key="CustomCardBrush" Color="#1E1E1E"/>
+            <SolidColorBrush x:Key="CustomAccentBrush" Color="#3B82F6"/>
+            
+        </ResourceDictionary>
     </Application.Resources>
 </Application>
