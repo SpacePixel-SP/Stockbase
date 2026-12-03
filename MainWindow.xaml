@@ -210,11 +210,77 @@
                     </StackPanel>
                 </Border>
 
-                <!-- Artikelbestand-Container -->
+                <!-- Artikelbestand-Container & Eingabe -->
                 <Border Grid.Row="2" Background="{StaticResource CustomCardBrush}" CornerRadius="8" Padding="24" BorderBrush="#27272A" BorderThickness="1">
                     <StackPanel>
-                        <TextBlock Text="{Binding Loc[InventoryTitle]}" FontSize="18" FontWeight="SemiBold" Foreground="White" Margin="0,0,0,12"/>
-                        <TextBlock Text="{Binding Loc[EmptyInventoryHint]}" Foreground="#A1A1AA" FontSize="13"/>
+                        <TextBlock Text="{Binding Loc[InventoryTitle]}" FontSize="18" FontWeight="SemiBold" Foreground="White" Margin="0,0,0,16"/>
+
+                        <!-- Formular zum Hinzufügen eines Artikels -->
+                        <Grid Margin="0,0,0,20">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="100"/>
+                                <ColumnDefinition Width="150"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <ui:TextBox Grid.Column="0" PlaceholderText="Artikelname..." 
+                                        Text="{Binding NewItemName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,8,0"/>
+                            <ui:TextBox Grid.Column="1" PlaceholderText="Menge" 
+                                        Text="{Binding NewItemQuantity, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,8,0"/>
+                            <ui:TextBox Grid.Column="2" PlaceholderText="Lagerort (z.B. A1)" 
+                                        Text="{Binding NewItemLocation, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,8,0"/>
+                            <ui:Button Grid.Column="3" Content="Hinzufügen" Icon="{ui:SymbolIcon Add24}"
+                                       Background="{StaticResource CustomAccentBrush}" Foreground="White"
+                                       Command="{Binding AddItemToActiveProjectCommand}"/>
+                        </Grid>
+
+                        <!-- Artikelliste -->
+                        <ItemsControl ItemsSource="{Binding ActiveProject.Items}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="#18181B" CornerRadius="6" Padding="12" Margin="0,0,0,8" BorderBrush="#27272A" BorderThickness="1">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="120"/>
+                                                <ColumnDefinition Width="120"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <TextBlock Grid.Column="0" Text="{Binding Name}" Foreground="White" FontWeight="Medium" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="1" Foreground="#A1A1AA" VerticalAlignment="Center">
+                                                <Run Text="Menge: "/>
+                                                <Run Text="{Binding Quantity}" Foreground="White"/>
+                                            </TextBlock>
+                                            <TextBlock Grid.Column="2" Foreground="#A1A1AA" VerticalAlignment="Center">
+                                                <Run Text="Ort: "/>
+                                                <Run Text="{Binding LocationCode}" Foreground="White"/>
+                                            </TextBlock>
+
+                                            <ui:Button Grid.Column="3" Appearance="Danger" ToolTip="Artikel löschen"
+                                                       Icon="{ui:SymbolIcon Delete24}" Height="32" Width="32"
+                                                       Command="{Binding DataContext.DeleteItemFromActiveProjectCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                       CommandParameter="{Binding}"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        
+                        <!-- Hinweis falls leer -->
+                        <TextBlock Text="{Binding Loc[EmptyInventoryHint]}" Foreground="#A1A1AA" FontSize="13">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ActiveProject.Items.Count}" Value="0">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
                     </StackPanel>
                 </Border>
             </Grid>

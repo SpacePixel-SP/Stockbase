@@ -100,5 +100,49 @@ namespace Stockbase.ViewModels
         {
             StorageService.SaveProjects(Projects);
         }
+        
+        
+        // Eigenschaften für das Hinzufügen eines neuen Artikels in der Detailansicht
+        [ObservableProperty]
+        private string _newItemName = string.Empty;
+
+        [ObservableProperty]
+        private int _newItemQuantity = 1;
+
+        [ObservableProperty]
+        private string _newItemLocation = string.Empty;
+
+        [RelayCommand]
+        private void AddItemToActiveProject()
+        {
+            if (ActiveProject == null || string.IsNullOrWhiteSpace(NewItemName))
+                return;
+
+            var newItem = new StorageItem
+            {
+                Name = NewItemName.Trim(),
+                Quantity = NewItemQuantity,
+                LocationCode = string.IsNullOrWhiteSpace(NewItemLocation) ? "Standard" : NewItemLocation.Trim()
+            };
+
+            ActiveProject.Items.Add(newItem);
+            
+            // Felder zurücksetzen
+            NewItemName = string.Empty;
+            NewItemQuantity = 1;
+            NewItemLocation = string.Empty;
+
+            SaveCurrentProjects(); // Sofort in JSON speichern!
+        }
+
+        [RelayCommand]
+        private void DeleteItemFromActiveProject(StorageItem? item)
+        {
+            if (ActiveProject != null && item != null)
+            {
+                ActiveProject.Items.Remove(item);
+                SaveCurrentProjects();
+            }
+        }
     }
 }

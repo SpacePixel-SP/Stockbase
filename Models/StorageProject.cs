@@ -1,4 +1,6 @@
-﻿namespace Stockbase.Models
+﻿using System.Collections.ObjectModel;
+
+namespace Stockbase.Models
 {
     public class StorageProject
     {
@@ -7,6 +9,8 @@
         public int ItemCount { get; set; }
         
         public ProjectFeatures Features { get; set; } = new();
+        
+        public ObservableCollection<StorageItem> Items { get; set; } = new();
 
         public void ApplyPresetDefaults()
         {
