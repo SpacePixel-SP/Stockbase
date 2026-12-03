@@ -1,17 +1,22 @@
 ﻿using System;
 using System.Collections.Generic;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Stockbase.Models
 {
-    public class StorageItem
+    public partial class StorageItem : ObservableObject
     {
         public string Id { get; set; } = Guid.NewGuid().ToString();
-        public string Name { get; set; } = string.Empty;
-        public int Quantity { get; set; }
-        public string LocationCode { get; set; } = string.Empty; // Z.B. "Regal A4" oder "Chest-02"
+        
+        [ObservableProperty]
+        private string _name = string.Empty;
 
-        // Das Herzstück für dynamische Extra-Felder je nach Preset:
-        // Z.B. Key: "Jahrgang", Value: "2018" oder Key: "Seriennummer", Value: "SN-99812"
+        [ObservableProperty]
+        private int _quantity;
+
+        [ObservableProperty]
+        private string _locationCode = string.Empty;
+
         public Dictionary<string, string> ExtraAttributes { get; set; } = new();
     }
 }

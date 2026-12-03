@@ -33,7 +33,18 @@ namespace Stockbase.Services
                 ["ModuleInvoices"] = "E-Rechnungen & Verträge",
                 ["ModuleWebShop"] = "Lokaler Web-Shop",
                 ["InventoryTitle"] = "Artikelbestand",
-                ["EmptyInventoryHint"] = "Noch keine Artikel in diesem Lager vorhanden."
+                ["EmptyInventoryHint"] = "Noch keine Artikel in diesem Lager vorhanden.",
+                ["LoadingTitle"] = "Stockbase wird gestartet...",
+                ["LoadingSubtitle"] = "Lade lokale Datenbank und Module",
+                ["NavWarehouses"] = "Lager & Projekte",
+                ["NavActivity"] = "Aktivitäten & Log",
+                ["SearchPlaceholder"] = "Artikel suchen...",
+                ["SettingsTitle"] = "Einstellungen",
+                ["SettingsSubtitle"] = "Passe Stockbase an deine Bedürfnisse an.",
+                ["SettingsLanguageDesc"] = "Wähle die Anzeigesprache der Benutzeroberfläche.",
+                ["SettingsStoragePath"] = "Speicherort der Datenbank (JSON)",
+                ["ActivityTitle"] = "Aktivitäten & Verlauf",
+                ["ActivitySubtitle"] = "Hier siehst du bald alle Ein- und Auslagerungen."
             },
             ["EN"] = new()
             {
@@ -56,7 +67,18 @@ namespace Stockbase.Services
                 ["ModuleInvoices"] = "E-Invoices & Contracts",
                 ["ModuleWebShop"] = "Local Web-Shop",
                 ["InventoryTitle"] = "Inventory",
-                ["EmptyInventoryHint"] = "No items in this warehouse yet."
+                ["EmptyInventoryHint"] = "No items in this warehouse yet.",
+                ["LoadingTitle"] = "Starting Stockbase...",
+                ["LoadingSubtitle"] = "Loading local database and modules",
+                ["NavWarehouses"] = "Warehouses",
+                ["NavActivity"] = "Activity & Logs",
+                ["SearchPlaceholder"] = "Search items...",
+                ["SettingsTitle"] = "Settings",
+                ["SettingsSubtitle"] = "Customize Stockbase to fit your workflow.",
+                ["SettingsLanguageDesc"] = "Choose the display language for the user interface.",
+                ["SettingsStoragePath"] = "Database Storage Location (JSON)",
+                ["ActivityTitle"] = "Activity & History",
+                ["ActivitySubtitle"] = "All stock movements and changes will appear here soon."
             }
         };
 
