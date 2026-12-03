@@ -2,23 +2,22 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Stockbase.Models;
+using Stockbase.Services;
 
 namespace Stockbase.ViewModels
 {
     public partial class MainViewModel : ObservableObject
     {
-        // Liste aller angelegten Lager-Projekte (aktualisiert das UI automatisch)
         public ObservableCollection<StorageProject> Projects { get; } = new();
 
-        // Verfügbare Presets für das Auswahlmenü
         public ObservableCollection<string> AvailablePresets { get; } = new()
         {
             "Standard-Lager",
+            "Minecraft-Lager", // Direkt als neues Preset integriert!
             "Wein-Lager",
             "Veranstaltungstechnik"
         };
 
-        // Eingabefelder für ein neues Projekt
         [ObservableProperty]
         private string _newProjectName = string.Empty;
 
@@ -27,9 +26,22 @@ namespace Stockbase.ViewModels
 
         public MainViewModel()
         {
-            // Ein paar Beispiel-Projekte zum Testen des Designs
-            Projects.Add(new StorageProject { Name = "Hauptlager Keller", PresetType = "Standard-Lager", ItemCount = 42 });
-            Projects.Add(new StorageProject { Name = "Weinkeller Privat", PresetType = "Wein-Lager", ItemCount = 18 });
+            // Projekte beim Start aus der JSON-Datei laden
+            var loadedProjects = StorageService.LoadProjects();
+            
+            if (loadedProjects.Count > 0)
+            {
+                foreach (var project in loadedProjects)
+                {
+                    Projects.Add(project);
+                }
+            }
+            else
+            {
+                // Fallback-Beispiel, falls die Datei noch leer ist
+                Projects.Add(new StorageProject { Name = "Hauptlager Keller", PresetType = "Standard-Lager", ItemCount = 42 });
+                SaveCurrentProjects();
+            }
         }
 
         [RelayCommand]
@@ -45,8 +57,8 @@ namespace Stockbase.ViewModels
                 ItemCount = 0
             });
 
-            // Eingabefeld nach dem Erstellen wieder leeren
             NewProjectName = string.Empty;
+            SaveCurrentProjects(); // Automatisch speichern
         }
 
         [RelayCommand]
@@ -55,6 +67,7 @@ namespace Stockbase.ViewModels
             if (project != null && Projects.Contains(project))
             {
                 Projects.Remove(project);
+                SaveCurrentProjects(); // Automatisch speichern
             }
         }
 
@@ -63,8 +76,12 @@ namespace Stockbase.ViewModels
         {
             if (project == null) return;
             
-            // Hier wechseln wir im nächsten Schritt in die eigentliche Lager-Ansicht!
             System.Windows.MessageBox.Show($"Öffne Lager: {project.Name} (Preset: {project.PresetType})");
+        }
+
+        private void SaveCurrentProjects()
+        {
+            StorageService.SaveProjects(Projects);
         }
     }
 }
