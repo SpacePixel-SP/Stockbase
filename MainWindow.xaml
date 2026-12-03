@@ -8,13 +8,17 @@
         WindowBackdropType="None"
         Background="{StaticResource CustomBackgroundBrush}">
 
+    <ui:FluentWindow.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </ui:FluentWindow.Resources>
+
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="50"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- OBERE LEISTE (Top-Bar) - MouseDown ermöglicht das Verschieben -->
+        <!-- OBERE LEISTE (Top-Bar) -->
         <Border Grid.Row="0" Background="#18181B" BorderBrush="#27272A" BorderThickness="0,0,0,1"
                 MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
             <Grid Margin="16,0,0,0">
@@ -24,7 +28,7 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- LINKS: Logo-Platzhalter & Titel -->
+                <!-- LINKS: Logo & Titel -->
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                     <Border Width="32" Height="32" Background="{StaticResource CustomAccentBrush}" CornerRadius="6" Margin="0,0,12,0">
                         <ui:SymbolIcon Symbol="Box24" Foreground="White" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -32,25 +36,37 @@
                     <TextBlock Text="STOCKBASE" FontWeight="Bold" FontSize="16" Foreground="White" VerticalAlignment="Center"/>
                 </StackPanel>
 
-                <!-- RECHTS: Navigation & Windows-Steuerelemente (Minimieren, Maximieren, Schließen) -->
+                <!-- RECHTS: Navigation, Sprachwahl & Windows-Steuerelemente -->
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    <ui:Button Content="Dashboard" Appearance="Transparent" Foreground="White" Margin="0,0,8,0"/>
-                    <ui:Button Content="Einstellungen" Appearance="Transparent" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,0,16,0"/>
-                    
+                    <ui:Button Content="{Binding Loc[NavDashboard]}" Appearance="Transparent" Foreground="White" Margin="0,0,4,0"
+                               Command="{Binding CloseProjectCommand}"/>
+                    <ui:Button Content="{Binding Loc[NavSettings]}" Appearance="Transparent" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,0,12,0"/>
+
+                    <!-- Sprachumschalter DE / EN -->
+                    <Border Background="#27272A" CornerRadius="6" Padding="2" Margin="0,0,16,0" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:Button Content="DE" Appearance="Transparent" Padding="8,4" FontSize="11" Foreground="White"
+                                       Command="{Binding SwitchLanguageCommand}" CommandParameter="DE"/>
+                            <ui:Button Content="EN" Appearance="Transparent" Padding="8,4" FontSize="11" Foreground="White"
+                                       Command="{Binding SwitchLanguageCommand}" CommandParameter="EN"/>
+                        </StackPanel>
+                    </Border>
+
                     <!-- System-Buttons -->
                     <ui:Button Icon="{ui:SymbolIcon Subtract24}" Appearance="Transparent" Foreground="White" Width="45" Height="50"
-                               Click="MinimizeButton_Click" ToolTip="Minimieren"/>
+                               Click="MinimizeButton_Click" ToolTip="{Binding Loc[TooltipMinimize]}"/>
                     <ui:Button Icon="{ui:SymbolIcon Maximize24}" Appearance="Transparent" Foreground="White" Width="45" Height="50"
-                               Click="MaximizeButton_Click" ToolTip="Vollbild / Maximieren"/>
+                               Click="MaximizeButton_Click" ToolTip="{Binding Loc[TooltipMaximize]}"/>
                     <ui:Button Icon="{ui:SymbolIcon Dismiss24}" Appearance="Transparent" Foreground="White" Width="45" Height="50"
-                               Click="CloseButton_Click" ToolTip="Schließen" 
+                               Click="CloseButton_Click" ToolTip="{Binding Loc[TooltipClose]}" 
                                CornerRadius="0" Background="Transparent"/>
                 </StackPanel>
             </Grid>
         </Border>
 
-        <!-- HAUPTBEREICH (Rest bleibt wie gehabt) -->
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Background="{StaticResource CustomBackgroundBrush}">
+        <!-- ANSICHT 1: LAGER-ÜBERSICHT (Dashboard) -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Background="{StaticResource CustomBackgroundBrush}"
+                      Visibility="{Binding IsOverviewVisible, Converter={StaticResource BoolToVis}}">
             <Grid Margin="40,32,40,40">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -58,10 +74,9 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <!-- Überschrift -->
                 <StackPanel Grid.Row="0" Margin="0,0,0,24">
-                    <TextBlock Text="Lager-Übersicht" FontSize="26" FontWeight="SemiBold" Foreground="White"/>
-                    <TextBlock Text="Wähle ein Projekt aus oder erstelle ein neues modulares Lager." 
+                    <TextBlock Text="{Binding Loc[OverviewTitle]}" FontSize="26" FontWeight="SemiBold" Foreground="White"/>
+                    <TextBlock Text="{Binding Loc[OverviewSubtitle]}" 
                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,4,0,0" FontSize="13"/>
                 </StackPanel>
 
@@ -75,7 +90,7 @@
                         </Grid.ColumnDefinitions>
 
                         <ui:TextBox Grid.Column="0" 
-                                    PlaceholderText="Name des neuen Lagers (z.B. Weinkeller, Event-Tech)..." 
+                                    PlaceholderText="{Binding Loc[WarehouseNamePlaceholder]}" 
                                     Text="{Binding NewProjectName, UpdateSourceTrigger=PropertyChanged}"
                                     Margin="0,0,12,0"/>
 
@@ -85,7 +100,7 @@
                                   Margin="0,0,12,0"/>
 
                         <ui:Button Grid.Column="2" 
-                                   Content="Erstellen" 
+                                   Content="{Binding Loc[CreateButton]}" 
                                    Icon="{ui:SymbolIcon Add24}"
                                    Background="{StaticResource CustomAccentBrush}"
                                    Foreground="White"
@@ -106,18 +121,17 @@
                             <Border Width="310" Background="{StaticResource CustomCardBrush}" CornerRadius="8" Margin="0,0,16,16" Padding="20" BorderBrush="#27272A" BorderThickness="1">
                                 <StackPanel>
                                     <Grid Margin="0,0,0,14">
-                                        <ui:SymbolIcon Symbol="{Binding Icon}" FontSize="24" HorizontalAlignment="Left"
+                                        <ui:SymbolIcon Symbol="Box24" FontSize="24" HorizontalAlignment="Left"
                                                        Foreground="{StaticResource CustomAccentBrush}"/>
                                         <Border Background="#27272A" CornerRadius="4" Padding="8,3" HorizontalAlignment="Right">
-                                            <TextBlock Text="{Binding PresetType}" FontSize="11" 
-                                                       Foreground="#A1A1AA"/>
+                                            <TextBlock Text="{Binding PresetType}" FontSize="11" Foreground="#A1A1AA"/>
                                         </Border>
                                     </Grid>
 
                                     <TextBlock Text="{Binding Name}" FontSize="17" FontWeight="SemiBold" Foreground="White" TextTrimming="CharacterEllipsis"/>
                                     <TextBlock Margin="0,4,0,20" FontSize="12" Foreground="#A1A1AA">
                                         <Run Text="{Binding ItemCount}"/>
-                                        <Run Text="Artikel im Bestand"/>
+                                        <Run Text="{Binding DataContext.Loc[ItemsInStock], RelativeSource={RelativeSource AncestorType=Window}, Mode=OneWay}"/>
                                     </TextBlock>
 
                                     <Grid>
@@ -126,12 +140,15 @@
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
 
-                                        <ui:Button Grid.Column="0" Content="Öffnen" Background="{StaticResource CustomAccentBrush}" Foreground="White" HorizontalAlignment="Stretch"
+                                        <ui:Button Grid.Column="0" 
+                                                   Content="{Binding DataContext.Loc[OpenButton], RelativeSource={RelativeSource AncestorType=Window}}" 
+                                                   Background="{StaticResource CustomAccentBrush}" Foreground="White" HorizontalAlignment="Stretch"
                                                    Icon="{ui:SymbolIcon FolderOpen24}" Margin="0,0,8,0"
                                                    Command="{Binding DataContext.OpenProjectCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                    CommandParameter="{Binding}"/>
 
-                                        <ui:Button Grid.Column="1" Appearance="Danger" ToolTip="Löschen"
+                                        <ui:Button Grid.Column="1" Appearance="Danger" 
+                                                   ToolTip="{Binding DataContext.Loc[DeleteTooltip], RelativeSource={RelativeSource AncestorType=Window}}"
                                                    Icon="{ui:SymbolIcon Delete24}"
                                                    Command="{Binding DataContext.DeleteProjectCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                    CommandParameter="{Binding}"/>
@@ -141,6 +158,65 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
+            </Grid>
+        </ScrollViewer>
+
+        <!-- ANSICHT 2: LAGER-DETAILANSICHT (Issue #2) -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Background="{StaticResource CustomBackgroundBrush}"
+                      Visibility="{Binding IsDetailVisible, Converter={StaticResource BoolToVis}}">
+            <Grid Margin="40,32,40,40">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Header mit Zurück-Button und Lager-Infos -->
+                <StackPanel Grid.Row="0" Margin="0,0,0,24">
+                    <ui:Button Content="{Binding Loc[BackToOverview]}" Icon="{ui:SymbolIcon ArrowLeft24}" 
+                               Appearance="Transparent" Foreground="#A1A1AA" Padding="0,4" Margin="0,0,0,12"
+                               Command="{Binding CloseProjectCommand}"/>
+
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding ActiveProject.Name}" FontSize="28" FontWeight="SemiBold" Foreground="White"/>
+                        <Border Background="#27272A" CornerRadius="6" Padding="10,4" Margin="14,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding ActiveProject.PresetType}" FontSize="12" Foreground="#A1A1AA"/>
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Aktive Feature-Module Badges -->
+                <Border Grid.Row="1" Background="{StaticResource CustomCardBrush}" CornerRadius="8" Padding="16" Margin="0,0,0,24" BorderBrush="#27272A" BorderThickness="1">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Loc[ActiveModules]}" FontSize="12" FontWeight="SemiBold" Foreground="#A1A1AA" Margin="0,0,0,10"/>
+                        <WrapPanel Orientation="Horizontal">
+                            <Border Background="#1E293B" BorderBrush="{StaticResource CustomAccentBrush}" BorderThickness="1" CornerRadius="4" Padding="10,5" Margin="0,0,8,0"
+                                    Visibility="{Binding ActiveProject.Features.EnableBarcodes, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{Binding Loc[ModuleBarcodes]}" Foreground="White" FontSize="12"/>
+                            </Border>
+                            <Border Background="#1E293B" BorderBrush="{StaticResource CustomAccentBrush}" BorderThickness="1" CornerRadius="4" Padding="10,5" Margin="0,0,8,0"
+                                    Visibility="{Binding ActiveProject.Features.EnablePallets, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{Binding Loc[ModulePallets]}" Foreground="White" FontSize="12"/>
+                            </Border>
+                            <Border Background="#1E293B" BorderBrush="{StaticResource CustomAccentBrush}" BorderThickness="1" CornerRadius="4" Padding="10,5" Margin="0,0,8,0"
+                                    Visibility="{Binding ActiveProject.Features.EnableInvoicesAndContracts, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{Binding Loc[ModuleInvoices]}" Foreground="White" FontSize="12"/>
+                            </Border>
+                            <Border Background="#1E293B" BorderBrush="{StaticResource CustomAccentBrush}" BorderThickness="1" CornerRadius="4" Padding="10,5" Margin="0,0,8,0"
+                                    Visibility="{Binding ActiveProject.Features.EnableWebShop, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{Binding Loc[ModuleWebShop]}" Foreground="White" FontSize="12"/>
+                            </Border>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Artikelbestand-Container -->
+                <Border Grid.Row="2" Background="{StaticResource CustomCardBrush}" CornerRadius="8" Padding="24" BorderBrush="#27272A" BorderThickness="1">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Loc[InventoryTitle]}" FontSize="18" FontWeight="SemiBold" Foreground="White" Margin="0,0,0,12"/>
+                        <TextBlock Text="{Binding Loc[EmptyInventoryHint]}" Foreground="#A1A1AA" FontSize="13"/>
+                    </StackPanel>
+                </Border>
             </Grid>
         </ScrollViewer>
     </Grid>

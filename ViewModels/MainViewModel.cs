@@ -13,7 +13,7 @@ namespace Stockbase.ViewModels
         public ObservableCollection<string> AvailablePresets { get; } = new()
         {
             "Standard-Lager",
-            "Minecraft-Lager", // Direkt als neues Preset integriert!
+            "Minecraft-Lager",
             "Wein-Lager",
             "Veranstaltungstechnik"
         };
@@ -24,10 +24,20 @@ namespace Stockbase.ViewModels
         [ObservableProperty]
         private string _selectedPreset = "Standard-Lager";
 
+        // Steuert, ob die Übersicht (null) oder die Lager-Detailansicht geöffnet ist (Issue #2)
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(IsOverviewVisible))]
+        [NotifyPropertyChangedFor(nameof(IsDetailVisible))]
+        private StorageProject? _activeProject;
+
+        public bool IsOverviewVisible => ActiveProject == null;
+        public bool IsDetailVisible => ActiveProject != null;
+
+        public LocalizationService Loc => LocalizationService.Instance;
+
         public MainViewModel()
         {
             var loadedProjects = StorageService.LoadProjects();
-
             foreach (var project in loadedProjects)
             {
                 Projects.Add(project);
@@ -59,8 +69,11 @@ namespace Stockbase.ViewModels
         {
             if (project != null && Projects.Contains(project))
             {
+                if (ActiveProject == project)
+                    ActiveProject = null;
+
                 Projects.Remove(project);
-                SaveCurrentProjects(); // Automatisch speichern
+                SaveCurrentProjects();
             }
         }
 
@@ -68,8 +81,19 @@ namespace Stockbase.ViewModels
         private void OpenProject(StorageProject? project)
         {
             if (project == null) return;
-            
-            System.Windows.MessageBox.Show($"Öffne Lager: {project.Name} (Preset: {project.PresetType})");
+            ActiveProject = project;
+        }
+
+        [RelayCommand]
+        private void CloseProject()
+        {
+            ActiveProject = null;
+        }
+
+        [RelayCommand]
+        private void SwitchLanguage(string langCode)
+        {
+            Loc.SetLanguage(langCode);
         }
 
         private void SaveCurrentProjects()
