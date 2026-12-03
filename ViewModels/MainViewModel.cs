@@ -26,21 +26,11 @@ namespace Stockbase.ViewModels
 
         public MainViewModel()
         {
-            // Projekte beim Start aus der JSON-Datei laden
             var loadedProjects = StorageService.LoadProjects();
-            
-            if (loadedProjects.Count > 0)
+
+            foreach (var project in loadedProjects)
             {
-                foreach (var project in loadedProjects)
-                {
-                    Projects.Add(project);
-                }
-            }
-            else
-            {
-                // Fallback-Beispiel, falls die Datei noch leer ist
-                Projects.Add(new StorageProject { Name = "Hauptlager Keller", PresetType = "Standard-Lager", ItemCount = 42 });
-                SaveCurrentProjects();
+                Projects.Add(project);
             }
         }
 
