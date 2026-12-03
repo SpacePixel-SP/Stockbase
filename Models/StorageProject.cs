@@ -1,22 +1,46 @@
-﻿using System;
-using Wpf.Ui.Controls;
-
-namespace Stockbase.Models
+﻿namespace Stockbase.Models
 {
     public class StorageProject
     {
-        public string Id { get; set; } = Guid.NewGuid().ToString();
         public string Name { get; set; } = string.Empty;
-        public string PresetType { get; set; } = "Standard-Lager"; // Später: Wein, Veranstaltungstechnik, etc.
-        public int ItemCount { get; set; } = 0;
-        public DateTime LastModified { get; set; } = DateTime.Now;
+        public string PresetType { get; set; } = "Standard-Lager";
+        public int ItemCount { get; set; }
+        
+        public ProjectFeatures Features { get; set; } = new();
 
-        // Gibt automatisch ein passendes Icon je nach Preset zurück
-        public SymbolRegular Icon => PresetType switch
+        public void ApplyPresetDefaults()
         {
-            "Wein-Lager" => SymbolRegular.DrinkWine24,
-            "Veranstaltungstechnik" => SymbolRegular.Speaker224,
-            _ => SymbolRegular.Box24
-        };
+            Features = PresetType switch
+            {
+                "Minecraft-Lager" => new ProjectFeatures 
+                { 
+                    EnableBarcodes = false, 
+                    EnablePallets = true, 
+                    EnableInvoicesAndContracts = false, 
+                    EnableWebShop = true 
+                },
+                "Wein-Lager" => new ProjectFeatures 
+                { 
+                    EnableBarcodes = false, 
+                    EnablePallets = false, 
+                    EnableInvoicesAndContracts = false, 
+                    EnableWebShop = true 
+                },
+                "Veranstaltungstechnik" => new ProjectFeatures 
+                { 
+                    EnableBarcodes = true, 
+                    EnablePallets = true, 
+                    EnableInvoicesAndContracts = true, 
+                    EnableWebShop = false 
+                },
+                _ => new ProjectFeatures // Standard-Lager
+                { 
+                    EnableBarcodes = true, 
+                    EnablePallets = false, 
+                    EnableInvoicesAndContracts = true, 
+                    EnableWebShop = false 
+                }
+            };
+        }
     }
 }

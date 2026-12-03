@@ -50,15 +50,18 @@ namespace Stockbase.ViewModels
             if (string.IsNullOrWhiteSpace(NewProjectName))
                 return;
 
-            Projects.Add(new StorageProject
+            var newProject = new StorageProject
             {
                 Name = NewProjectName.Trim(),
                 PresetType = SelectedPreset,
                 ItemCount = 0
-            });
+            };
 
+            newProject.ApplyPresetDefaults();
+
+            Projects.Add(newProject);
             NewProjectName = string.Empty;
-            SaveCurrentProjects(); // Automatisch speichern
+            SaveCurrentProjects();
         }
 
         [RelayCommand]
